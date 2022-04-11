@@ -10,6 +10,7 @@ This library adds a few `artisan` commands to make the process easier for Larave
 
 ### Canvas (cloud-hosted)
 Go to Admin > Developer Keys, and add a new Developer LTI Key.  Note the client ID for the command below.
+
 `php artisan lti:add_platform_1.3 canvas-cloud --client_id=12345`
 
 ### Other LMSes
