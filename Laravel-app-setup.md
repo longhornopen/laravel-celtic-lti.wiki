@@ -22,13 +22,59 @@ class VerifyCsrfToken extends Middleware
 Route::post('/lti', [App\Http\Controllers\LtiController::class, 'ltiMessage']);
 Route::get('/lti/jwks', [App\Http\Controllers\LtiController::class, 'getJWKS']);
 ```
+* Generate an RSA private key using a tool such as https://cryptotools.net/rsagen.
 * Add the LtiController::getJWKS function:
 ```php
-WRITEME
+    public function getJWKS() {
+        $jwt = Jwt::getJwtClient();
+        $private_key = <<<EOF
+-----BEGIN RSA PRIVATE KEY-----
+... you can enter your key here verbatim while developing, but in production you should treat it like a password and store it somewhere non-public.
+-----END RSA PRIVATE KEY-----
+EOF;
+        $signature_method = 'RS256';
+        $kid = 'sig-2022-04-14T14:38:34Z';  // use the date the key was generated here
+        $keys = $jwt::getJWKS($private_key, $signature_method, $kid);
+        header('Content-type: application/json');
+        echo json_encode($keys);
+    }
 ```
 * Add the LtiController::ltiMessage function:
 ```php
-WRITEME
+    public function ltiMessage(Request $request) {
+        $tool = new LtiTool();
+        Tool::$defaultTool = $tool;
+        $tool->signatureMethod = 'RS256';
+        $tool->kid = 'sig-2022-04-14T14:38:34Z'; // use the date the key was generated here
+        $tool->rsaKey = <<<EOF
+-----BEGIN RSA PRIVATE KEY-----
+... you can enter your key here verbatim while developing, but in production you should treat it like a password and store it somewhere non-public.
+-----END RSA PRIVATE KEY-----
+EOF;
+        // list of LTI service scopes that your app will require.
+        $tool->requiredScopes = [
+            // Some common scopes are hardcoded into the CeLTIc library
+            Membership::$SCOPE,
+            // but you can explicitly list them if you prefer
+            'https://purl.imsglobal.org/spec/lti-nrps/scope/contextmembership.readonly'
+        ];
+        $tool->handleRequest();
+
+        if ($tool->getLaunchType() === $tool::LAUNCH_TYPE_LAUNCH) {
+            /*
+            At this point:
+              $tool->platform describes the platform (LMS)
+              $tool->context describes the context (course)
+              $tool->resourceLink describes the resourceLink (tool placement in course)
+              $tool->userResult describes the user.
+
+            Each of these has a getRecordId() function which returns a database primary key.
+            Store these keys in a session or in your app's database for later lookup.
+            If your app has databse tables corresponding to courses, users, etc you can store this primary key in that table.
+            */
+            
+            ... application-launch logic here.
+            // See https://github.com/celtic-project/LTI-PHP/wiki/Services for how to call LTI services such as the Names and Roles Provisioning Service.
 ```
 * Create a Platform database entry for each installation of your app, using either:
   * the artisan commands provided by this package - see [this repo's wiki](https://github.com/longhornopen/laravel-celtic-lti/wiki) for details
