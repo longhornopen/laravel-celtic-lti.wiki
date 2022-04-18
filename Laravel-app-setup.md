@@ -12,6 +12,7 @@ class VerifyCsrfToken extends Middleware
         '/lti/*'
     ];
 }
+```
 * Create an 'LTIController' controller in your app.
 * Add two routes to routes/web.php:
 ```php
