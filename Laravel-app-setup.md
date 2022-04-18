@@ -1,8 +1,11 @@
 # Laravel app setup
 
-The setup to integrate your app with LTI will vary depending on whether you're using LTI 1.3 or LTI 1.2.  (The LTI 1.2 spec is deprecated, but its setup steps are listed here for older implementations that still rely on it.)
+The setup to integrate your app with LTI will vary depending on which version of LTI you're using.
 
 ## LTI 1.3
+
+LTI 1.3 is the most up-to-date version of the LTI specification, and is the only version which is currently certified by IMS Global.
+
 * If your app uses the VerifyCsrfToken middleware (which it does by default), add your LTI routes to the $except array in that middleware:
 ```php
 class VerifyCsrfToken extends Middleware
@@ -33,7 +36,9 @@ WRITEME
   * or your own custom PHP code, as described in [the Celtic docs](https://github.com/celtic-project/LTI-PHP/wiki/Usage#initialising-a-platform)
 * Install your tool in your LMS.  All LTI URLs should be the '/lti' route you created above, except for the JWKS URL, which should be '/lti/jwks'.
 
-## LTI 1.2
+## LTI 1.0-1.2
+
+LTI 1.0/1.1/1.2 have been deprecated by IMS Global.  New tool implementations should use LTI 1.3.  Instructions for earlier versions of LTI are listed here for use by legacy apps that can't update yet.
 
 * If your app uses the VerifyCsrfToken middleware (which it does by default), add 'lti' to the $except array in that middleware.
 * Add a route to routes/web.php, handling LTI traffic: 
