@@ -1,0 +1,72 @@
+# Laravel app setup
+
+The setup to integrate your app with LTI will vary depending on whether you're using LTI 1.3 or LTI 1.2.  (The LTI 1.2 spec is deprecated, but its setup steps are listed here for older implementations that still rely on it.)
+
+## LTI 1.3
+* If your app uses the VerifyCsrfToken middleware (which it does by default), add your LTI routes to the $except array in that middleware:
+```php
+class VerifyCsrfToken extends Middleware
+{
+    protected $except = [
+        '/lti',
+        '/lti/*'
+    ];
+}
+* Create an 'LTIController' controller in your app.
+* Add two routes to routes/web.php:
+```php
+Route::post('/lti', [App\Http\Controllers\LtiController::class, 'ltiMessage']);
+Route::get('/lti/jwks', [App\Http\Controllers\LtiController::class, 'getJWKS']);
+```
+* Add the LtiController::getJWKS function:
+```php
+WRITEME
+```
+* Add the LtiController::ltiMessage function:
+```php
+WRITEME
+```
+* Create a Platform database entry for each installation of your app, using either:
+  * the artisan commands provided by this package (see (this repo's Wiki)[https://github.com/longhornopen/laravel-celtic-lti/wiki] for details)
+  * the methods of the PlatformCreator class in this package
+  * or your own custom PHP code, as described in (the Celtic docs)[https://github.com/celtic-project/LTI-PHP/wiki/Usage#initialising-a-platform]
+* Install your tool in your LMS.  All LTI URLs should be the '/lti' route you created above, except for the JWKS URL, which should be '/lti/jwks'.
+
+## LTI 1.2
+
+* If your app uses the VerifyCsrfToken middleware (which it does by default), add 'lti' to the $except array in that middleware.
+* Add a route to routes/web.php, handling LTI traffic: 
+```php
+Route::post('/lti', [App\Http\Controllers\LtiController::class, 'ltiMessage']);
+```
+* Create a new Controller to respond to this traffic: 
+```php
+use LonghornOpen\LaravelCelticLTI\LtiTool;
+use Illuminate\Http\Request;
+
+class LtiController extends Controller
+{
+    public function ltiMessage(Request $request) {
+        $tool = new LtiTool();
+        $tool->handleRequest();
+
+        // $tool contains information about the launch - which LMS, course, placement, and user this corresponds to.
+        // Store these in your database or session, as appropriate for your app.
+        if ($tool->getLaunchType() === $tool::LAUNCH_TYPE_LAUNCH) {
+            $consumer_guid = $tool->platform->consumerGuid; // lms
+            $lti_context_id = $tool->context->ltiContextId; // course
+            $lti_resource_link_id = $tool->resourceLink->ltiResourceLinkId; // placement
+            $lti_user_id = $tool->userResult->ltiUserId; // user
+            $course_name = $tool->context->title;
+            $user_name = $tool->userResult->fullname;
+            $user_email = $tool->userResult->email;
+            ...
+```
+* Create a Platform database entry for each installation of your app, using either:
+  * the artisan commands provided by this package (see (this repo's Wiki)[https://github.com/longhornopen/laravel-celtic-lti/wiki] for details)
+  * the methods of the PlatformCreator class in this package
+  * or your own custom PHP code, as described in (the Celtic docs)[https://github.com/celtic-project/LTI-PHP/wiki/Usage#initialising-a-platform]
+* Install your tool in your LMS.  All LTI URLs should be the '/lti' route you created above.
+
+## General Notes
+* If your app relies on information stored in a session, keep in mind that browser security restrictions can prevent third-party sites from setting a session cookie, and that your app launching from an LMS looks like a third-party site to the browser.  For apps that launch in a new window, setting the `session.same_site` config to 'none' may be sufficient.  For apps that launch in an iframe, you may have to take additional steps, or use a non-cookie-based authentication method such as JWTs.
