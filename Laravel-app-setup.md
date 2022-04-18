@@ -28,9 +28,9 @@ WRITEME
 WRITEME
 ```
 * Create a Platform database entry for each installation of your app, using either:
-  * the artisan commands provided by this package (see (this repo's Wiki)[https://github.com/longhornopen/laravel-celtic-lti/wiki] for details)
+  * the artisan commands provided by this package - see [this repo's wiki](https://github.com/longhornopen/laravel-celtic-lti/wiki) for details
   * the methods of the PlatformCreator class in this package
-  * or your own custom PHP code, as described in (the Celtic docs)[https://github.com/celtic-project/LTI-PHP/wiki/Usage#initialising-a-platform]
+  * or your own custom PHP code, as described in [the Celtic docs](https://github.com/celtic-project/LTI-PHP/wiki/Usage#initialising-a-platform)
 * Install your tool in your LMS.  All LTI URLs should be the '/lti' route you created above, except for the JWKS URL, which should be '/lti/jwks'.
 
 ## LTI 1.2
@@ -64,9 +64,9 @@ class LtiController extends Controller
             ...
 ```
 * Create a Platform database entry for each installation of your app, using either:
-  * the artisan commands provided by this package (see (this repo's Wiki)[https://github.com/longhornopen/laravel-celtic-lti/wiki] for details)
+  * the artisan commands provided by this package - see [this repo's wiki](https://github.com/longhornopen/laravel-celtic-lti/wiki) for details
   * the methods of the PlatformCreator class in this package
-  * or your own custom PHP code, as described in (the Celtic docs)[https://github.com/celtic-project/LTI-PHP/wiki/Usage#initialising-a-platform]
+  * or your own custom PHP code, as described in [the Celtic docs](https://github.com/celtic-project/LTI-PHP/wiki/Usage#initialising-a-platform)
 * Install your tool in your LMS.  All LTI URLs should be the '/lti' route you created above.
 
 ## General Notes
