@@ -6,6 +6,7 @@ The setup to integrate your app with LTI will vary depending on which version of
 
 LTI 1.3 is the most up-to-date version of the LTI specification, and is the only version which is currently certified by IMS Global.
 
+* Install this library, using the installation instructions in the README.
 * If your app uses the VerifyCsrfToken middleware (which it does by default), add your LTI routes to the $except array in that middleware:
 ```php
 class VerifyCsrfToken extends Middleware
@@ -22,42 +23,19 @@ class VerifyCsrfToken extends Middleware
 Route::post('/lti', [App\Http\Controllers\LtiController::class, 'ltiMessage']);
 Route::get('/lti/jwks', [App\Http\Controllers\LtiController::class, 'getJWKS']);
 ```
-* Generate an RSA private key using a tool such as https://cryptotools.net/rsagen.
+* Generate an RSA public/private key pair using a tool such as https://cryptotools.net/rsagen.  (The `config/lti.php` file allows you to control where the app loads those keys from.)
 * Add the LtiController::getJWKS function:
 ```php
     public function getJWKS() {
-        $jwt = Jwt::getJwtClient();
-        $private_key = <<<EOF
------BEGIN RSA PRIVATE KEY-----
-... you can enter your key here verbatim while developing, but in production you should treat it like a password and store it somewhere non-public.
------END RSA PRIVATE KEY-----
-EOF;
-        $signature_method = 'RS256';
-        $kid = 'sig-2022-04-14T14:38:34Z';  // use the date the key was generated here
-        $keys = $jwt::getJWKS($private_key, $signature_method, $kid);
-        header('Content-type: application/json');
-        echo json_encode($keys);
+        $tool = new LtiTool();
+        return $tool->getJWKS();
     }
 ```
 * Add the LtiController::ltiMessage function:
 ```php
     public function ltiMessage(Request $request) {
         $tool = new LtiTool();
-        Tool::$defaultTool = $tool;
-        $tool->signatureMethod = 'RS256';
-        $tool->kid = 'sig-2022-04-14T14:38:34Z'; // use the date the key was generated here
-        $tool->rsaKey = <<<EOF
------BEGIN RSA PRIVATE KEY-----
-... you can enter your key here verbatim while developing, but in production you should treat it like a password and store it somewhere non-public.
------END RSA PRIVATE KEY-----
-EOF;
-        // list of LTI service scopes that your app will require.
-        $tool->requiredScopes = [
-            // Some common scopes are hardcoded into the CeLTIc library
-            Membership::$SCOPE,
-            // but you can explicitly list them if you prefer
-            'https://purl.imsglobal.org/spec/lti-nrps/scope/contextmembership.readonly'
-        ];
+
         $tool->handleRequest();
 
         if ($tool->getLaunchType() === $tool::LAUNCH_TYPE_LAUNCH) {
@@ -84,7 +62,7 @@ EOF;
 
 ## LTI 1.0-1.2
 
-LTI 1.0/1.1/1.2 have been deprecated by IMS Global.  New tool implementations should use LTI 1.3.  Instructions for earlier versions of LTI are listed here for use by legacy apps that can't update yet.
+⚠️LTI 1.0/1.1/1.2 have been deprecated by IMS Global.  New tool implementations should use LTI 1.3.  Instructions for earlier versions of LTI are listed here for use by legacy apps that can't update yet.
 
 * If your app uses the VerifyCsrfToken middleware (which it does by default), add 'lti' to the $except array in that middleware.
 * Add a route to routes/web.php, handling LTI traffic: 
