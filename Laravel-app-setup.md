@@ -27,14 +27,14 @@ Route::get('/lti/jwks', [App\Http\Controllers\LtiController::class, 'getJWKS']);
 * Add the LtiController::getJWKS function:
 ```php
     public function getJWKS() {
-        $tool = new LtiTool();
+        $tool = Tool::$defaultTool;
         return $tool->getJWKS();
     }
 ```
 * Add the LtiController::ltiMessage function:
 ```php
     public function ltiMessage(Request $request) {
-        $tool = new LtiTool();
+        $tool = Tool::$defaultTool;
 
         $tool->handleRequest();
 
@@ -77,7 +77,7 @@ use Illuminate\Http\Request;
 class LtiController extends Controller
 {
     public function ltiMessage(Request $request) {
-        $tool = new LtiTool();
+        $tool = Tool::$defaultTool;
         $tool->handleRequest();
 
         // $tool contains information about the launch - which LMS, course, placement, and user this corresponds to.
