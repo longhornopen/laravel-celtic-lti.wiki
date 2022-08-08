@@ -13,6 +13,20 @@ This library adds a few `artisan` commands to make the process easier for Larave
 * [Install the app into a course or account.](https://community.canvaslms.com/t5/Admin-Guide/How-do-I-configure-an-external-app-for-an-account-using-a-client/ta-p/202)  Note the deployment ID.
 * Run this Artisan command: `php artisan lti:add_platform_1.3 canvas-cloud --client_id=12345 --deployment_id=XYZ`
 
+### Schoology
+* How to retrieve your app's client ID on Schoology:
+    * Create your LTI 1.3 app in Schoology
+    * Go to your Schoology [apps page](https://app.schoology.com/apps/publisher)
+    * Next to your newly created app, click on Options, then API info
+    * Copy your Client ID
+
+* How to retrieve your deployment ID:
+    * Install your app
+    * Click Add to Organization
+    * Select appropriate boxes and cick submit
+    * Click Configure
+    * Copy the deployment ID
+
 ### Other LMSes
 Have another LMS you'd like to see supported? Create an issue and tell us about it, and we'll collaborate with you on adding support for it.
 
