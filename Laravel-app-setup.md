@@ -20,7 +20,7 @@ class VerifyCsrfToken extends Middleware
 * Create an 'LTIController' controller in your app.
 * Add two routes to routes/web.php:
 ```php
-Route::post('/lti', [App\Http\Controllers\LtiController::class, 'ltiMessage']);
+Route::any('/lti', [App\Http\Controllers\LtiController::class, 'ltiMessage']);
 Route::get('/lti/jwks', [App\Http\Controllers\LtiController::class, 'getJWKS']);
 ```
 * Generate an RSA public/private key pair using a tool such as https://cryptotools.net/rsagen.  (The `config/lti.php` file allows you to control where the app loads those keys from.)
@@ -48,11 +48,18 @@ Route::get('/lti/jwks', [App\Http\Controllers\LtiController::class, 'getJWKS']);
 
             Each of these has a getRecordId() function which returns a database primary key.
             Store these keys in a session or in your app's database for later lookup.
-            If your app has databse tables corresponding to courses, users, etc you can store this primary key in that table.
+            If your app has database tables corresponding to courses, users, etc you can store this primary key in that table.
             */
             
-            ... application-launch logic here.
+            ... application-launch logic here, which is probably just a redirect to a home page or dashboard of some kind.
+            ... The app can use `Tool::getLtiTool()` to get an instance of the Tool object, and can use that object
+            ...   to look up contexts, resourceLinks, userResults via the `getXXXXById()` functions, passing in the ID values
+            ...   you stored in the session.
             // See https://github.com/celtic-project/LTI-PHP/wiki/Services for how to call LTI services such as the Names and Roles Provisioning Service.
+        }
+
+        die("Unknown message type");
+    }
 ```
 * Create a Platform database entry for each installation of your app, using either:
   * the artisan commands provided by this package - see [this repo's wiki](https://github.com/longhornopen/laravel-celtic-lti/wiki) for details
