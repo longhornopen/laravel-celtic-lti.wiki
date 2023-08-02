@@ -2,10 +2,6 @@ In order to connect apps to an LMS, you'll need to store some connection info in
 
 This library adds a few `artisan` commands to make the process easier for Laravel developers, and to document the configuration steps for common LMSes.
 
-## LTI 1.0-1.2
-
-`php artisan lti:add_platform_1.2 {name} {consumer_key} {shared_secret}`
-
 ## LTI 1.3 (LTI Advantage)
 
 ### Canvas (cloud-hosted)
@@ -33,3 +29,6 @@ This library adds a few `artisan` commands to make the process easier for Larave
 ### Other LMSes
 Have another LMS you'd like to see supported? Create an issue and tell us about it, and we'll collaborate with you on adding support for it.
 
+## LTI 1.0-1.2
+
+`php artisan lti:add_platform_1.2 {name} {consumer_key} {shared_secret}`
