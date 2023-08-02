@@ -2,6 +2,9 @@
 
 The setup to integrate your app with LTI will vary depending on which version of LTI you're using.
 
+## General Notes
+* If your app relies on information stored in a session, keep in mind that browser security restrictions can prevent third-party sites from setting a session cookie, and that your app launching from an LMS looks like a third-party site to the browser.  For apps that launch in a new window, setting the `session.same_site` config to 'none' may be sufficient.  For apps that launch in an iframe, you may have to take additional steps, or use a non-cookie-based authentication method such as JWTs.
+
 ## LTI 1.3
 
 LTI 1.3 is the most up-to-date version of the LTI specification, and is the only version which is currently certified by IMS Global.
@@ -104,6 +107,3 @@ class LtiController extends Controller
   * the methods of the PlatformCreator class in this package
   * or your own custom PHP code, as described in [the Celtic docs](https://github.com/celtic-project/LTI-PHP/wiki/Usage#initialising-a-platform)
 * Install your tool in your LMS.  All LTI URLs should be the '/lti' route you created above.
-
-## General Notes
-* If your app relies on information stored in a session, keep in mind that browser security restrictions can prevent third-party sites from setting a session cookie, and that your app launching from an LMS looks like a third-party site to the browser.  For apps that launch in a new window, setting the `session.same_site` config to 'none' may be sufficient.  For apps that launch in an iframe, you may have to take additional steps, or use a non-cookie-based authentication method such as JWTs.
