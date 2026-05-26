@@ -26,7 +26,15 @@ class VerifyCsrfToken extends Middleware
 Route::any('/lti', [App\Http\Controllers\LtiController::class, 'ltiMessage']);
 Route::get('/lti/jwks', [App\Http\Controllers\LtiController::class, 'getJWKS']);
 ```
-* Generate an RSA public/private key pair using a tool such as https://cryptotools.net/rsagen.  Generate at least a 4096-bit key.  (The `config/lti.php` file allows you to control where the app loads those keys from.)
+* Generate an RSA public/private key pair.
+  * Less-preferred: use an online tool such as https://cryptotools.net/rsagen.  Generate at least a 4096-bit key.
+  * Preferred: Use these command-line commands: 
+```
+  openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -out lti13-private.pem
+  openssl rsa -in lti13-private.pem -pubout -out lti13-public.pem
+  openssl rsa -in lti13-private.pem -text -noout | head
+```
+* Put those keys wherever the `rsa_*_key` entries in `config/lti.php` are loading those keys from.)
 * Add the LtiController::getJWKS function:
 ```php
     public function getJWKS() {
