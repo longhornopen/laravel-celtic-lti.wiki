@@ -10,15 +10,14 @@ The setup to integrate your app with LTI will vary depending on which version of
 LTI 1.3 is the most up-to-date version of the LTI specification, and is the only version which is currently certified by IMS Global.
 
 * Install this library, using the installation instructions in the README.
-* If your app uses the VerifyCsrfToken middleware (which it does by default), add your LTI routes to the $except array in that middleware:
+* If your app uses the PreventRequestForgery middleware (which it does by default), add your LTI routes to the $except array in that middleware, as described in [https://laravel.com/docs/13.x/csrf#csrf-excluding-uris](https://laravel.com/docs/13.x/csrf#csrf-excluding-uris):
 ```php
-class VerifyCsrfToken extends Middleware
-{
-    protected $except = [
+->withMiddleware(function (Middleware $middleware): void {
+    $middleware->preventRequestForgery(except: [
         '/lti',
         '/lti/*'
-    ];
-}
+    ]);
+})
 ```
 * Create an 'LTIController' controller in your app.
 * Add two routes to routes/web.php:
