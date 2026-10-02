@@ -46,7 +46,7 @@ Route::get('/lti/jwks', [App\Http\Controllers\LtiController::class, 'getJWKS']);
     public function ltiMessage(Request $request) {
         $tool = LtiTool::getLtiTool();
 
-        $tool->handleRequest();
+        $tool->processRequest();
 
         if ($tool->getLaunchType() === $tool::LAUNCH_TYPE_LAUNCH) {
             /*
@@ -95,7 +95,7 @@ class LtiController extends Controller
 {
     public function ltiMessage(Request $request) {
         $tool = LtiTool::getLtiTool();
-        $tool->handleRequest();
+        $tool->processRequest();
 
         // $tool contains information about the launch - which LMS, course, placement, and user this corresponds to.
         // Store these in your database or session, as appropriate for your app.
